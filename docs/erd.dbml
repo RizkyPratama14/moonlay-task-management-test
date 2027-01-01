@@ -1,0 +1,27 @@
+// DBML Schema for dbdiagram.io
+// Paste isi file ini ke https://dbdiagram.io untuk melihat & ekspor ERD (PDF/PNG/JPG)
+
+Project moonlay_task_management {
+  database_type: 'PostgreSQL'
+  Note: 'Simple Task Management App - Technical Test Moonlay Technologies'
+}
+
+Table users {
+  id integer [pk, increment]
+  name varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null]
+  role varchar(50) [not null, default: 'member']
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table tasks {
+  id integer [pk, increment]
+  title varchar(200) [not null]
+  description text [null]
+  status varchar(30) [not null, default: 'Todo', note: 'Todo | In Progress | Done']
+  deadline date [null]
+  assignee_id integer [null, ref: > users.id, note: 'ON DELETE SET NULL']
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}

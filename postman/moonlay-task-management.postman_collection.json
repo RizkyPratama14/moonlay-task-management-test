@@ -1,0 +1,413 @@
+{
+  "info": {
+    "_postman_id": "a7b8c9d0-1122-4333-8444-556677889900",
+    "name": "Moonlay Simple Task Management API",
+    "description": "Dokumentasi API lengkap untuk Simple Task Management App (FastAPI + PostgreSQL + JWT + AI Chatbot).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\",\n  \"service\": \"Moonlay Task Management API\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login (Obtain JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@moonlay.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Login Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Admin Moonlay\",\n    \"email\": \"admin@moonlay.com\",\n    \"role\": \"admin\",\n    \"created_at\": \"2026-12-31T04:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Admin Moonlay\",\n  \"email\": \"admin@moonlay.com\",\n  \"role\": \"admin\",\n  \"created_at\": \"2026-12-31T04:00:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users / Assignees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Admin Moonlay\",\n    \"email\": \"admin@moonlay.com\",\n    \"role\": \"admin\",\n    \"created_at\": \"2026-12-31T04:00:00Z\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@moonlay.com\",\n    \"role\": \"member\",\n    \"created_at\": \"2026-12-31T04:00:00Z\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks CRUD",
+      "item": [
+        {
+          "name": "List All Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Todo",
+                  "disabled": true
+                },
+                {
+                  "key": "assignee_id",
+                  "value": "2",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "PostgreSQL",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Setup Database PostgreSQL & Alembic\",\n    \"description\": \"Konfigurasi skema tabel users dan tasks serta relasi foreign key assignee_id.\",\n    \"status\": \"Done\",\n    \"deadline\": \"2026-12-30\",\n    \"assignee_id\": 2,\n    \"assignee\": {\n      \"id\": 2,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@moonlay.com\"\n    },\n    \"created_at\": \"2026-12-31T04:00:00Z\",\n    \"updated_at\": \"2026-12-31T04:00:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Setup Database PostgreSQL & Alembic\",\n  \"description\": \"Konfigurasi skema tabel users dan tasks serta relasi foreign key assignee_id.\",\n  \"status\": \"Done\",\n  \"deadline\": \"2026-12-30\",\n  \"assignee_id\": 2,\n  \"assignee\": {\n    \"id\": 2,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@moonlay.com\"\n  },\n  \"created_at\": \"2026-12-31T04:00:00Z\",\n  \"updated_at\": \"2026-12-31T04:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('taskId', String(data.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Finalisasi Integrasi API Frontend\",\n  \"description\": \"Menghubungkan form tambah dan edit task ke endpoint FastAPI.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2026-12-31\",\n  \"assignee_id\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 7,\n  \"title\": \"Finalisasi Integrasi API Frontend\",\n  \"description\": \"Menghubungkan form tambah dan edit task ke endpoint FastAPI.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2026-12-31\",\n  \"assignee_id\": 3,\n  \"assignee\": {\n    \"id\": 3,\n    \"name\": \"Siti Rahma\",\n    \"email\": \"siti@moonlay.com\"\n  },\n  \"created_at\": \"2026-12-31T04:10:00Z\",\n  \"updated_at\": \"2026-12-31T04:10:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Task (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Finalisasi Integrasi API Frontend (Updated)\",\n  \"description\": \"Sudah terhubung dan teruji di browser.\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-02\",\n  \"assignee_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Task Status (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Done\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI Chatbot (Bonus)",
+      "item": [
+        {
+          "name": "Query Task Assistant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Tampilkan semua task yang statusnya belum selesai.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chatbot/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["chatbot", "query"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"answer\": \"Berikut 4 task yang statusnya belum selesai: ...\",\n  \"provider\": \"gemini (gemini-2.5-flash)\",\n  \"matched_tasks\": []\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
